@@ -122,3 +122,41 @@ h1{font-size:clamp(36px,10.5vw,48px);margin-top:12px}
 .hero-sub{font-size:15px;gap:5px}
 .count{margin-top:2px;padding-top:12px}
 @media(max-width:400px){.weeknav{gap:6px}.weeknav .nav-btn{width:44px;height:44px}.weeknav .mid b{font-size:18px}.weeknav .mid span{font-size:13px}.dayhead h2{font-size:23px}}
+
+/* ---- affinage : l'heure comme élément graphique, hiérarchie de formes ---- */
+.hero:after{content:none}
+.hero:before{content:none}
+.hero[data-start]:before{content:attr(data-start) / "";position:absolute;left:auto;top:auto;right:-.02em;top:.28em;bottom:auto;width:auto;height:auto;border-radius:0;background:none;
+  font:700 clamp(96px,31vw,150px)/1 var(--font-display);letter-spacing:-.05em;white-space:nowrap;font-variant-numeric:tabular-nums;
+  color:color-mix(in srgb,var(--sxt) 10%,transparent);pointer-events:none;animation:ghost 1s var(--ease) .2s both}
+@keyframes ghost{from{opacity:0;transform:translateY(-12%)}}
+@media(prefers-reduced-motion:reduce){.hero[data-start]:before{animation:none}}
+.hero{box-shadow:0 14px 30px color-mix(in srgb,var(--sx) calc(var(--hero-shadow)*100%),transparent)}
+
+/* navigation de semaine : à plat, sans carte ni bouton sur carte */
+.weeknav{padding:0;background:none;box-shadow:none;border-radius:0}
+.weeknav .nav-btn{width:44px;height:44px;border:1.5px solid var(--line);background:transparent;box-shadow:none}
+.weeknav .nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dayhead .nav-btn{border:1.5px solid var(--line);background:transparent;box-shadow:none;width:40px;height:40px}
+
+/* jours : filet fin, sélection pleine */
+.day{border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.day[aria-pressed=true]{border-color:transparent}
+.day:hover{border-color:var(--accent)}
+
+/* cours : plus sobres, l'heure en premier */
+.block{border:1px solid var(--line);border-radius:18px;box-shadow:none;padding:15px 16px 14px 24px}
+.block:before{width:7px}
+.block .time b{font-family:var(--font-display);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.block .time{font-size:15px}
+.block h3{font-size:21px}
+.block.now{border-color:var(--sx);box-shadow:0 0 0 1px var(--sx)}
+.block.now:before{width:10px}
+.block.past h3{color:var(--muted)}
+.block.past:before{opacity:.4}
+.block.past:not(.off) .len{font-size:0;background:var(--line);color:var(--ink)}
+.block.past:not(.off) .len:after{content:"Terminé";font-size:13px}
+.free,.card{border:1px solid var(--line);box-shadow:none;border-radius:18px}
+.tabs{box-shadow:0 8px 24px rgba(19,31,43,.12)}
+.bar-row .seg-ctl,header .clsctl{box-shadow:none;border:1px solid var(--line)}
+.bar-row .seg-ctl button[aria-pressed=true]{box-shadow:none}

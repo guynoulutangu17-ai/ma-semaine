@@ -165,6 +165,13 @@ Nouveau design d'après l'image de référence, **couleurs d'origine conservées
 - Tests : `tests/browser/test-ui.py` (28 vérifications : 360, 390 et 768 px, pas de défilement horizontal, thèmes et enregistrement, cloche, onglet Notes, données intactes, annulation et rétablissement d'un cours). Suites existantes rejouées : 28/28 (compte), 33/33 (synchronisation, simulée), 13/13 (fusion).
 - Non vérifié : rendu sur de vrais téléphones Android (contrôlé par captures Chrome à 360, 390 et 768 px, thèmes clair et sombre).
 
+### Affinage du design (2 décembre 2026, cache v16)
+
+- L'heure de début du prochain cours s'affiche en grand, en filigrane, derrière le titre de la carte (décoratif, coupé si les animations sont réduites). Les cercles décoratifs ont été retirés.
+- Dans la journée en cours, un cours terminé est atténué et marqué « Terminé » (classe `past`, posée par `ui.js` toutes les 30 secondes). Le cours en cours garde son contour renforcé.
+- Formes plus sobres : cours, jours et cartes à filet fin au lieu d'ombres ; navigation de semaine à plat.
+- Tests : `tests/browser/test-ui-clock.py` (horloge simulée, 11 vérifications). Suites rejouées : 28, 28, 33 et 13 réussies.
+
 ## Mission 3 (non commencée)
 
 Pages « À propos de Ma semaine » et « Le développeur ». À placer de préférence dans le menu secondaire « Mon compte » ou un menu Paramètres cohérent.
