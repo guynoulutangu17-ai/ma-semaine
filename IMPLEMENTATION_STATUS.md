@@ -184,3 +184,10 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 ## Animation d'ouverture (cache v18)
 - Écran d'accueil bref (~1 s) : icône qui apparaît avec un ressort, nom de l'appli, puis fondu léger vers l'écran. Les cartes de l'accueil attendent la fin pour entrer.
 - Désactivée si l'appareil demande moins d'animations ; si le script échoue, l'écran se retire seul (animation CSS).
+
+## Finition générale façon Apple (cache v19)
+- Retour tactile instantané (léger rétrécissement) sur boutons, jours, flèches, commutateurs, puis retour en ressort.
+- Feuilles (compte, import…) : arrivée en ressort, voile flou, poignée, et glisser vers le bas pour fermer (suivi 1:1, élan projeté, retour si le geste est court).
+- Changement de jour : les cours arrivent l'un après l'autre.
+- Titres resserrés, petits textes légèrement aérés ; modes « moins de mouvement », « moins de transparence » et « contraste élevé » respectés.
+- Tests : 33 + 28 + 11 simulés OK ; glissé de la feuille testé (fermeture et retour). Le test d'unité du cache attend encore v16 (à mettre à jour).

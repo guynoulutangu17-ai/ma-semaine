@@ -190,3 +190,36 @@ h1{font-size:clamp(36px,10.5vw,48px);margin-top:12px}
 @keyframes splashText{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* ---- finition générale façon Apple (v19) ---- */
+:root{--spring:cubic-bezier(.32,.72,0,1)}
+/* retour tactile instantané sur tout ce qui se touche */
+.btn,.icon-btn,.nav-btn,.today-btn,.days button,.seg-ctl button,.clsctl button,.chk{transition:transform .4s var(--spring),background-color .2s,color .2s,border-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.btn:not(:disabled):active,.icon-btn:active,.nav-btn:active,.today-btn:active,.days button:active,.seg-ctl button:active,.clsctl button:active{transform:scale(.95);transition-duration:.08s}
+/* typographie : serrer les grands titres, aérer le petit texte */
+h1,h2,.hero h3,#hero .title{letter-spacing:-.022em}
+.len,.hs-date,.tab span{letter-spacing:.012em}
+/* feuilles (compte, import…) : arrivée en ressort, voile flou, poignée */
+.imp{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.imp:not([hidden]){animation:scrimIn .3s ease-out both}
+.imp:not([hidden]) .imp-box{animation:sheetIn .55s var(--spring) both}
+.imp-box:before{content:"";flex:none;align-self:center;width:38px;height:5px;border-radius:3px;background:var(--line);margin:-8px 0 2px}
+@supports (transition-timing-function:linear(0,1)){
+  .imp:not([hidden]) .imp-box{animation-timing-function:linear(0,.3 8%,.7 17%,.95 28%,1.03 40%,1.02 52%,1 68%,1)}
+}
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+/* changement de jour : les cours arrivent l'un après l'autre */
+.in-r #blocks .block,.in-l #blocks .block{animation:blockIn .5s var(--spring) backwards}
+.in-r #blocks .block:nth-child(2),.in-l #blocks .block:nth-child(2){animation-delay:45ms}
+.in-r #blocks .block:nth-child(3),.in-l #blocks .block:nth-child(3){animation-delay:90ms}
+.in-r #blocks .block:nth-child(4),.in-l #blocks .block:nth-child(4){animation-delay:135ms}
+.in-r #blocks .block:nth-child(n+5),.in-l #blocks .block:nth-child(n+5){animation-delay:180ms}
+@keyframes blockIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-contrast:more){.card,.free,.block,.tabs,.imp-box{border:1.5px solid var(--ink)}}
+@media(prefers-reduced-motion:reduce){
+  .imp:not([hidden]) .imp-box{animation:scrimIn .2s both}
+  .in-r #blocks .block,.in-l #blocks .block{animation:none}
+  .btn:not(:disabled):active,.icon-btn:active,.nav-btn:active,.today-btn:active,.days button:active,.seg-ctl button:active,.clsctl button:active{transform:none}
+}
+@media(prefers-reduced-transparency:reduce){.imp{-webkit-backdrop-filter:none;backdrop-filter:none}}

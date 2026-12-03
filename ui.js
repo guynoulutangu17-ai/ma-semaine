@@ -89,3 +89,45 @@
   bar.addEventListener("pointerup", end);
   bar.addEventListener("pointercancel", end);
 })();
+
+/* feuilles : glisser vers le bas pour fermer (suivi 1:1, élan projeté, retour en ressort) */
+(function () {
+  var box = null, y0 = 0, dy = 0, hist = [], on = false;
+  function overlay() { return box && box.closest(".imp"); }
+  document.addEventListener("touchstart", function (e) {
+    var b = e.target.closest && e.target.closest(".imp-box");
+    if (!b || e.touches.length !== 1 || b.scrollTop > 0) { box = null; return; }
+    var r = b.getBoundingClientRect(), t = e.touches[0];
+    if (t.clientY - r.top > 56) { box = null; return; } /* on attrape la feuille par le haut */
+    box = b; y0 = t.clientY; dy = 0; on = false; hist = [{ y: t.clientY, t: e.timeStamp }];
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!box) return;
+    var t = e.touches[0]; dy = t.clientY - y0;
+    hist.push({ y: t.clientY, t: e.timeStamp }); if (hist.length > 5) hist.shift();
+    if (!on) { if (dy < 10) return; on = true; box.style.animation = "none"; box.style.transition = "none"; }
+    e.preventDefault();
+    var m = dy > 0 ? dy : -Math.min(20, -dy * 0.3);
+    box.style.transform = "translateY(" + m + "px)";
+    var o = overlay(); if (o) o.style.opacity = String(Math.max(0.2, 1 - m / (box.offsetHeight * 1.2)));
+  }, { passive: false });
+  function end() {
+    if (!box || !on) { box = null; return; }
+    var b = box, o = overlay(); box = null; on = false;
+    var a = hist[0], z = hist[hist.length - 1], v = z.t > a.t ? (z.y - a.y) / (z.t - a.t) * 1000 : 0;
+    var proj = dy + (v / 1000) * 0.998 / (1 - 0.998) * 0.12;
+    function reset() { b.style.transition = b.style.transform = b.style.animation = ""; if (o) o.style.opacity = ""; }
+    if (proj > b.offsetHeight * 0.4) {
+      b.style.transition = "transform .3s cubic-bezier(.32,.72,0,1)"; b.style.transform = "translateY(105%)";
+      setTimeout(function () {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        setTimeout(reset, 50);
+      }, 220);
+    } else {
+      b.style.transition = "transform .45s cubic-bezier(.32,.72,0,1)"; b.style.transform = "";
+      if (o) o.style.opacity = "";
+      setTimeout(reset, 460);
+    }
+  }
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+})();
