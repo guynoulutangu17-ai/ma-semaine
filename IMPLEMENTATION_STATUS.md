@@ -180,3 +180,7 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Pastille avec ressort (courbe iOS, léger dépassement), retour instantané à l'appui, rebond de l'icône, matière translucide (flou + saturation).
 - Glisser le doigt d'un onglet à l'autre : suivi 1:1, résistance élastique aux bords, projection de l'élan au relâchement.
 - `prefers-reduced-motion` et `prefers-reduced-transparency` respectés. Testé en simulation (clic, glissé, retour).
+
+## Animation d'ouverture (cache v18)
+- Écran d'accueil bref (~1 s) : icône qui apparaît avec un ressort, nom de l'appli, puis fondu léger vers l'écran. Les cartes de l'accueil attendent la fin pour entrer.
+- Désactivée si l'appareil demande moins d'animations ; si le script échoue, l'écran se retire seul (animation CSS).

@@ -179,3 +179,14 @@ h1{font-size:clamp(36px,10.5vw,48px);margin-top:12px}
   .pill{transition:opacity .2s}.tab svg,.tab span{transition:none}.tab[aria-selected=true] svg{animation:none}.tab:active svg,.tab:active span{transform:none}
 }
 @media(prefers-reduced-transparency:reduce){.tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ---- animation d'ouverture (v18) ---- */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);color:var(--ink);pointer-events:none;animation:splashOut .45s cubic-bezier(.32,.72,0,1) .62s forwards}
+#splash img{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 36px rgba(19,31,43,.22);animation:splashIcon .8s cubic-bezier(.32,.72,0,1) both}
+@supports (transition-timing-function:linear(0,1)){#splash img{animation-timing-function:linear(0,.25 7%,.62 15%,.9 25%,1.04 38%,1.03 50%,1 66%,1)}}
+#splash b{font:700 22px/1 var(--font-display,system-ui);letter-spacing:-.02em;animation:splashText .6s cubic-bezier(.32,.72,0,1) .12s both}
+.splash-on .enter{animation-play-state:paused}
+@keyframes splashIcon{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes splashText{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes splashOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
