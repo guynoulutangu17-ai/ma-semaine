@@ -175,3 +175,8 @@ Nouveau design d'après l'image de référence, **couleurs d'origine conservées
 ## Mission 3 (non commencée)
 
 Pages « À propos de Ma semaine » et « Le développeur ». À placer de préférence dans le menu secondaire « Mon compte » ou un menu Paramètres cohérent.
+
+## Menu du bas fluide (cache v17)
+- Pastille avec ressort (courbe iOS, léger dépassement), retour instantané à l'appui, rebond de l'icône, matière translucide (flou + saturation).
+- Glisser le doigt d'un onglet à l'autre : suivi 1:1, résistance élastique aux bords, projection de l'élan au relâchement.
+- `prefers-reduced-motion` et `prefers-reduced-transparency` respectés. Testé en simulation (clic, glissé, retour).

@@ -43,3 +43,49 @@
     }, 120);
   });
 })();
+
+/* menu du bas : glisser le doigt d'un onglet à l'autre (suivi 1:1, projection de l'élan) */
+(function () {
+  var bar = document.getElementById("tablist"), pill = document.getElementById("pill");
+  if (!bar || !pill || !window.PointerEvent) return;
+  var tabs = [].slice.call(bar.querySelectorAll(".tab"));
+  var down = null, hist = [], drag = false;
+  function nearest(x) {
+    var best = 0, d = 1e9;
+    tabs.forEach(function (t, i) { var c = t.offsetLeft + t.offsetWidth / 2, k = Math.abs(c - x); if (k < d) { d = k; best = i; } });
+    return best;
+  }
+  function local(e) { return e.clientX - bar.getBoundingClientRect().left; }
+  bar.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
+    down = { x: e.clientX, id: e.pointerId }; hist = [{ x: e.clientX, t: e.timeStamp }]; drag = false;
+  });
+  bar.addEventListener("pointermove", function (e) {
+    if (!down || e.pointerId !== down.id) return;
+    hist.push({ x: e.clientX, t: e.timeStamp }); if (hist.length > 5) hist.shift();
+    if (!drag) {
+      if (Math.abs(e.clientX - down.x) < 10) return;
+      drag = true; bar.setPointerCapture(e.pointerId); bar.classList.add("scrub"); pill.classList.add("drag");
+    }
+    var w = pill.offsetWidth, min = tabs[0].offsetLeft, max = tabs[tabs.length - 1].offsetLeft;
+    var x = local(e) - w / 2;
+    if (x < min) x = min - Math.min(24, (min - x) * 0.35);
+    if (x > max) x = max + Math.min(24, (x - max) * 0.35);
+    pill.style.transform = "translateX(" + x + "px)";
+  });
+  function end(e) {
+    if (!down || (e && e.pointerId !== down.id)) return;
+    var was = drag; down = null;
+    if (!was) return;
+    var a = hist[0], b = hist[hist.length - 1], v = b.t > a.t ? (b.x - a.x) / (b.t - a.t) * 1000 : 0;
+    var proj = (b.x - bar.getBoundingClientRect().left) + (v / 1000) * 0.998 / (1 - 0.998) * 0.12; /* projection de l'élan, amortie */
+    var i = nearest(proj), t = tabs[i];
+    bar.classList.remove("scrub"); pill.classList.remove("drag");
+    pill.style.width = t.offsetWidth + "px"; pill.style.transform = "translateX(" + t.offsetLeft + "px)";
+    if (t.getAttribute("aria-selected") !== "true") t.click();
+    var kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); bar.removeEventListener("click", kill, true); };
+    bar.addEventListener("click", kill, true); setTimeout(function () { bar.removeEventListener("click", kill, true); }, 60);
+  }
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+})();
