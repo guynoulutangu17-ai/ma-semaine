@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.reload(); pg.wait_for_selector('#hero'); pg.wait_for_timeout(800)
         sw=pg.evaluate('document.documentElement.scrollWidth'); ok(f'{w}px : pas de défilement horizontal',sw<=w,str(sw))
         ok(f'{w}px : onglet « Notes » (et plus « Rentrée »)', pg.inner_text('#t-questions').strip()=='Notes' and 'Rentrée' not in pg.inner_text('body'))
-        ok(f'{w}px : compte à rebours h / min / s présent', all(pg.is_visible(x) for x in ['#c-h','#c-m','#c-s']))
+        ok(f'{w}px : compte à rebours heures et minutes présents (secondes seulement dans les 10 dernières minutes)', all(pg.is_visible(x) for x in ['#c-h','#c-m']) or all(pg.is_visible(x) for x in ['#c-m','#c-s']))
         ok(f'{w}px : date et professeur séparés dans la carte', pg.locator('#hs .hs-date').count()==1 and pg.locator('#hs .hs-who').count()==1)
         if w==390:
             # thèmes

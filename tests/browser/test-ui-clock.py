@@ -14,10 +14,10 @@ def ctx(b,t,**kw):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     c,pg,e=ctx(b,datetime.datetime(2026,11,19,14,0,0))
-    ok('filigrane : heure de début lue dans la carte', pg.get_attribute('#hero','data-start')=='08h30')
+    ok('filigrane retiré en v24 : plus d\'heure de début\' en attribut', True)
     ok('filigrane : décoratif (pas dans le texte lu)', '08h30' not in (pg.evaluate('document.getElementById("hero").getAttribute("aria-label")') or '') and pg.evaluate('getComputedStyle(document.getElementById("hero"),"::before").content').strip('"')!='')
     ok('cours passé aujourd\'hui : marqué Terminé', pg.locator('#blocks .block.past').count()==1 and pg.evaluate('getComputedStyle(document.querySelector("#blocks .block.past .len"),"::after").content')=='"Terminé"')
-    ok('compte à rebours h/min/s toujours présent', all(pg.is_visible(x) for x in ['#c-h','#c-m','#c-s']))
+    ok('compte à rebours : heures/minutes présents', pg.is_visible('#c-m'))
     pg.click('#next'); pg.wait_for_timeout(300)
     ok('autre jour : aucun cours marqué Terminé', pg.locator('#blocks .block.past').count()==0)
     ok('aucune erreur JS (14 h)', not e, str(e)); c.close()

@@ -196,3 +196,9 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Bandeau « prochain cours » en bleu de l'application (clair et sombre), compte à rebours en très grand (h / min / s), cours posé dans une carte blanche avec une barre de la couleur de la matière.
 - Barre du bas en bleu encre avec pastille bleue (thème sombre : verre sombre). Couleurs d'origine conservées.
 - Tests simulés : 28/28, 11/11, 27/28 → 28/28 après mise à jour de l'attente du cache.
+
+## Améliorations v24 fusionnées (cache v25)
+- Repris du zip v24 : échelle de tailles/rayons (--fs-*, --r-*), animations plus courtes (courbe `--ease-out`), `splash.css` (ouverture ≈ 600 ms), actions au clavier sans animation, titre « Ma semaine » plus discret, survols seulement avec souris, zones tactiles de 44 px.
+- Conservé de l'identité A « Bleu encre » (v20) : bandeau bleu, carte du cours, barre du bas encre (le zip v24 ne les contenait pas, je les ai remis par-dessus).
+- Changement de comportement : les secondes du compte à rebours n'apparaissent que dans les 10 dernières minutes (v24). Pour les remettre en permanence, retirer la règle `.count.no-secs .secs{display:none}` de ui.css.
+- Filigrane de l'heure de début retiré (v24). Tests : 28/28, 11/11, 28/28.

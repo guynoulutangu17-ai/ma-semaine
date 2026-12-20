@@ -1,0 +1,46 @@
+/* Ma semaine : animation d'ouverture (remplace celle de ui.css, chargée après lui).
+   Durée totale ≈ 600 ms : l'écran d'accueil ne doit jamais faire attendre.
+   - l'icône arrive de scale(.9) avec un léger ressort, jamais de scale(0) ;
+   - le titre monte de 8 px, un filet d'accent se trace dessous ;
+   - le voile s'efface en 220 ms (sortie plus rapide que l'entrée) ;
+   - le contenu de l'application se lance dessous au même moment (index.html le retient 620 ms).
+   Aucune animation avec « réduire les animations » (voir en bas). */
+
+:root { --splash-ease: cubic-bezier(.23, 1, .32, 1); }
+
+#splash {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: var(--bg); color: var(--ink);
+  pointer-events: none;
+  animation: splash-out 220ms var(--splash-ease) 380ms forwards;
+}
+
+#splash img {
+  width: 96px; height: 96px; border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(19, 31, 43, .22);
+  animation: splash-icon 420ms var(--splash-ease) both;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  #splash img { animation-timing-function: linear(0, .35 8%, .75 18%, .98 30%, 1.025 44%, 1.01 58%, 1 74%, 1); }
+}
+
+#splash b {
+  position: relative; padding-bottom: 10px;
+  font: 700 22px/1 var(--font-display, system-ui); letter-spacing: -.02em;
+  animation: splash-text 360ms var(--splash-ease) 80ms both;
+}
+#splash b:after {
+  content: ""; position: absolute; left: 50%; bottom: 0;
+  width: 32px; height: 3px; margin-left: -16px; border-radius: 2px;
+  background: var(--accent, currentColor);
+  transform-origin: left center;
+  animation: splash-line 320ms var(--splash-ease) 160ms both;
+}
+
+@keyframes splash-icon { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes splash-text { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes splash-line { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes splash-out  { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) { #splash { display: none; } }

@@ -13,9 +13,6 @@
     d.textContent = t.slice(0, i); w.textContent = t.slice(i + 6);
     hs.textContent = "";
     hs.appendChild(d); hs.appendChild(w);
-    /* heure de début affichée en filigrane dans la carte (décoratif) */
-    var hero = document.getElementById("hero"), m = /(\d{1,2}h\d{2}) à \d{1,2}h\d{2}/.exec(d.textContent);
-    if (hero) { if (m) hero.setAttribute("data-start", m[1]); else hero.removeAttribute("data-start"); }
   }
   if (hs && window.MutationObserver) { new MutationObserver(split).observe(hs, { childList: true }); split(); }
 
@@ -130,4 +127,33 @@
     }
   }
   document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  /* Actions au clavier (flèches, [ ], T, 1 2 3) : pas d'animation de changement de jour ou d'onglet.
+     La classe est posée avant que l'application réagisse (phase de capture) et retirée au prochain toucher/clic. */
+  var kbdTimer;
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === "ArrowLeft" || k === "ArrowRight" || k === "[" || k === "]" || k === "t" || k === "T" || k === "1" || k === "2" || k === "3" || k === "Home" || k === "End") {
+      document.documentElement.classList.add("kbd-nav");
+      clearTimeout(kbdTimer);
+      kbdTimer = setTimeout(function () { document.documentElement.classList.remove("kbd-nav"); }, 600);
+    }
+  }, true);
+  document.addEventListener("pointerdown", function () { document.documentElement.classList.remove("kbd-nav"); }, true);
+
+  /* Compte à rebours : les secondes ne s'affichent que dans les 10 dernières minutes.
+     Avant, le grand chiffre bouge toutes les secondes pour rien. On lit les valeurs déjà affichées par l'application. */
+  var count = document.getElementById("count");
+  function secsVisibility() {
+    if (!count) return;
+    var n = function (id) { var el = document.getElementById(id); return el ? parseInt(el.textContent, 10) || 0 : 0; };
+    var soon = n("c-d") === 0 && n("c-h") === 0 && n("c-m") < 10;
+    if (count.classList.contains("no-secs") === soon) count.classList.toggle("no-secs", !soon);
+  }
+  if (count) {
+    count.classList.add("no-secs");
+    if (window.MutationObserver) new MutationObserver(secsVisibility).observe(count, { childList: true, characterData: true, subtree: true });
+    secsVisibility();
+  }
+
 })();
