@@ -278,3 +278,4 @@ html.kbd-nav .in-r #blocks .block,html.kbd-nav .in-l #blocks .block{animation:no
 #cours-sheet .imp-status{min-height:0;margin:0 0 4px}
 #cours-sheet .lbl{margin-top:4px}
 #cours-sheet select{min-height:44px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);padding:4px 10px;font:inherit}
+#cours-sheet .cours-retry{display:flex;gap:8px}#cours-sheet .cours-retry .btn{flex:1;min-height:44px}#cours-sheet .cours-retry[hidden]{display:none}

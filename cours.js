@@ -60,7 +60,7 @@
     return new Promise(function (res, rej) {
       var img = new Image(), url = URL.createObjectURL(file);
       img.onload = function () {
-        var k = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        var k = Math.min(1, 2200 / Math.max(img.width, img.height)), c = document.createElement("canvas");
         c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
@@ -82,21 +82,85 @@
       document.head.appendChild(s);
     });
   }
-  function read(canvas, onStatus) {
+  /* Prétraitement : gris, contraste étiré, tableau sombre inversé, puis binarisation locale (ombres, éclairage inégal). */
+  function grayOf(canvas) {
+    var w = canvas.width, h = canvas.height, d = canvas.getContext("2d").getImageData(0, 0, w, h).data, g = new Uint8ClampedArray(w * h), i, sum = 0;
+    for (i = 0; i < g.length; i++) { g[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000; sum += g[i]; }
+    return { g: g, w: w, h: h, mean: sum / g.length };
+  }
+  function stretch(g) {
+    var hist = new Uint32Array(256), i, n = g.length, lo = 0, hi = 255, acc = 0;
+    for (i = 0; i < n; i++) hist[g[i]]++;
+    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > n * 0.02) { lo = i; break; } }
+    acc = 0; for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > n * 0.02) { hi = i; break; } }
+    if (hi - lo < 30) return g;
+    var out = new Uint8ClampedArray(n), k = 255 / (hi - lo);
+    for (i = 0; i < n; i++) out[i] = (g[i] - lo) * k;
+    return out;
+  }
+  function toCanvas(g, w, h) {
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var ctx = c.getContext("2d"), im = ctx.createImageData(w, h), i;
+    for (i = 0; i < g.length; i++) { im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = g[i]; im.data[i * 4 + 3] = 255; }
+    ctx.putImageData(im, 0, 0); return c;
+  }
+  function binarize(g, w, h) {
+    var ii = new Uint32Array((w + 1) * (h + 1)), x, y, row;
+    for (y = 1; y <= h; y++) { row = 0; for (x = 1; x <= w; x++) { row += g[(y - 1) * w + (x - 1)]; ii[y * (w + 1) + x] = ii[(y - 1) * (w + 1) + x] + row; } }
+    var r = Math.max(12, Math.round(Math.min(w, h) / 32)), out = new Uint8ClampedArray(w * h);
+    for (y = 0; y < h; y++) {
+      var y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+      for (x = 0; x < w; x++) {
+        var x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r), cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+        var sum = ii[(y1 + 1) * (w + 1) + x1 + 1] - ii[y0 * (w + 1) + x1 + 1] - ii[(y1 + 1) * (w + 1) + x0] + ii[y0 * (w + 1) + x0];
+        out[y * w + x] = g[y * w + x] * cnt < sum * 0.88 ? 0 : 255;
+      }
+    }
+    return out;
+  }
+  /* flip : true = prendre l'inverse du choix automatique (fond sombre ou clair) */
+  function variants(canvas, flip) {
+    var o = grayOf(canvas), g = o.g, i, dark = o.mean < 115;
+    if (flip) dark = !dark;
+    if (dark) { g = new Uint8ClampedArray(g); for (i = 0; i < g.length; i++) g[i] = 255 - g[i]; }
+    g = stretch(g);
+    return [toCanvas(binarize(g, o.w, o.h), o.w, o.h), toCanvas(g, o.w, o.h)];
+  }
+  function clean(t) {
+    return t.split("\n").filter(function (l) {
+      var s = l.trim(); if (!s) return true;
+      var good = (s.match(/[A-Za-zÀ-ÿ0-9]/g) || []).length;
+      return !(s.length < 4 && good < 2) && good / s.length > 0.3;
+    }).join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function read(canvas, onStatus, flip) {
     onStatus("Chargement du lecteur (environ 5 Mo la première fois)…");
     return loadTess().then(function (T) {
-      var base = new URL("vendor/tesseract/", location.href).href;
+      var base = new URL("vendor/tesseract/", location.href).href, step = "";
       return T.createWorker("fra", 1, {
         workerPath: base + "worker.min.js", corePath: base, langPath: base + "lang",
-        logger: function (m) { if (m.status === "recognizing text") onStatus("Lecture du texte… " + Math.round(m.progress * 100) + " %"); }
+        logger: function (m) { if (m.status === "recognizing text") onStatus("Lecture du texte" + step + "… " + Math.round(m.progress * 100) + " %"); }
+      }).then(function (w) {
+        onStatus("Amélioration de l'image…");
+        var v = variants(canvas, flip), best = null;
+        return w.setParameters({ preserve_interword_spaces: "1", user_defined_dpi: "300" }).then(function () {
+          step = " (1/2)"; return w.recognize(v[0]);
+        }).then(function (r1) {
+          best = r1.data; step = " (2/2)"; return w.recognize(v[1]);
+        }).then(function (r2) {
+          if (r2.data.confidence > best.confidence) best = r2.data;
+          return w.terminate().then(function () { return clean(best.text || ""); });
+        }, function (e) { w.terminate(); throw e; });
       });
-    }).then(function (w) {
-      return w.recognize(canvas).then(function (r) { return w.terminate().then(function () { return r.data.text || ""; }); });
     });
+  }
+  function rotate(canvas) {
+    var c = document.createElement("canvas"); c.width = canvas.height; c.height = canvas.width;
+    var x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(canvas, 0, 0); return c;
   }
 
   /* ---- fenêtre de lecture / modification ---- */
-  var sheet, imgEl, statusEl, subSel, textEl, saveBtn, delBtn, copyBtn, closeBtn, titleEl, current = null, objUrl = null, lastFocus = null;
+  var sheet, imgEl, statusEl, subSel, textEl, saveBtn, delBtn, copyBtn, closeBtn, rotBtn, flipBtn, retryRow, titleEl, current = null, objUrl = null, lastFocus = null;
   function buildSheet() {
     titleEl = h("h2", { id: "cours-title", text: "Photo de cours" });
     imgEl = h("img", { class: "cours-img", alt: "" });
@@ -108,8 +172,11 @@
     copyBtn = h("button", { type: "button", class: "btn", text: "Copier le texte" });
     delBtn = h("button", { type: "button", class: "btn cours-del", text: "Supprimer" });
     closeBtn = h("button", { type: "button", class: "btn", text: "Fermer" });
+    rotBtn = h("button", { type: "button", class: "btn", text: "Pivoter la photo" });
+    flipBtn = h("button", { type: "button", class: "btn", text: "Relire autrement" });
+    retryRow = h("div", { class: "cours-retry" }, [rotBtn, flipBtn]);
     var box = h("div", { class: "imp-box" }, [
-      titleEl, imgEl, statusEl,
+      titleEl, imgEl, statusEl, retryRow,
       h("label", { class: "lbl", for: "cours-sheet-sub", text: "Matière" }), subSel,
       h("label", { class: "lbl", for: "cours-text", text: "Texte" }), textEl,
       saveBtn, copyBtn, delBtn, closeBtn
@@ -120,6 +187,8 @@
     sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeSheet(); } }, true);
     saveBtn.addEventListener("click", onSave);
+    rotBtn.addEventListener("click", function () { if (current && current.isNew && !current.busy) { current.canvas = rotate(current.canvas); current.flip = false; reread(); } });
+    flipBtn.addEventListener("click", function () { if (current && current.isNew && !current.busy) { current.flip = !current.flip; reread(); } });
     delBtn.addEventListener("click", onDelete);
     copyBtn.addEventListener("click", function () {
       var t = textEl.value;
@@ -163,34 +232,38 @@
     closeSheet(); render();
   }
 
+  function reread() {
+    var me = current;
+    me.busy = true; retryRow.hidden = true; copyBtn.hidden = true;
+    me.canvas.toBlob(function (b) { if (b && current === me) { me.blob = b; showImage(b); } }, "image/jpeg", 0.82);
+    return read(me.canvas, function (m) { if (current === me) statusEl.textContent = m; }, me.flip).then(function (t) {
+      if (current !== me) return;
+      me.busy = false; textEl.value = t; retryRow.hidden = false; copyBtn.hidden = false;
+      statusEl.textContent = t ? "Lecture terminée. Vérifie le texte avec la photo. Si c'est mal lu : photo à l'envers ? « Pivoter ». Tableau sombre ou clair ? « Relire autrement »." : "Aucun texte lu. Essaie « Pivoter la photo » ou « Relire autrement », ou écris le texte toi-même.";
+    }, function (err) {
+      if (current !== me) return;
+      me.busy = false; retryRow.hidden = false; copyBtn.hidden = false;
+      statusEl.textContent = err && err.message === "net" ? "Lecteur indisponible ici (pas d'Internet au premier usage). Tu peux enregistrer la photo et écrire le texte toi-même." : "La lecture a échoué. Tu peux enregistrer la photo et écrire le texte toi-même.";
+    });
+  }
   function newPhoto(file) {
     var id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    current = { id: id, isNew: true, busy: true, blob: null };
+    current = { id: id, isNew: true, busy: true, blob: null, canvas: null, flip: false };
     titleEl.textContent = "Nouvelle photo de cours";
-    subSel.value = lastSub(); textEl.value = ""; imgEl.removeAttribute("src"); delBtn.textContent = "Annuler"; copyBtn.hidden = true;
+    subSel.value = lastSub(); textEl.value = ""; imgEl.removeAttribute("src"); delBtn.textContent = "Annuler"; copyBtn.hidden = true; retryRow.hidden = true;
     statusEl.textContent = "Préparation de l'image…";
     openSheet();
     var me = current;
     shrink(file).then(function (r) {
       if (current !== me) return;
-      me.blob = r.blob; showImage(r.blob);
-      return read(r.canvas, function (m) { if (current === me) statusEl.textContent = m; }).then(function (t) {
-        if (current !== me) return;
-        me.busy = false; textEl.value = t.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-        statusEl.textContent = textEl.value ? "Lecture terminée. Vérifie le texte avec la photo : la lecture peut se tromper." : "Aucun texte lu. Tu peux écrire le texte toi-même ou enregistrer la photo seule.";
-        copyBtn.hidden = false;
-      }, function (err) {
-        if (current !== me) return;
-        me.busy = false; copyBtn.hidden = false;
-        statusEl.textContent = err && err.message === "net" ? "Lecteur indisponible ici (pas d'Internet au premier usage). Tu peux enregistrer la photo et écrire le texte toi-même." : "La lecture a échoué. Tu peux enregistrer la photo et écrire le texte toi-même.";
-      });
+      me.canvas = r.canvas; me.blob = r.blob; showImage(r.blob); reread();
     }, function () { if (current === me) { me.busy = false; statusEl.textContent = "Cette image ne peut pas être ouverte. Essaie une autre photo."; } });
   }
 
   function openEntry(e) {
     current = { id: e.id, isNew: false };
     titleEl.textContent = "Photo de cours · " + new Date(e.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
-    subSel.value = e.sub; textEl.value = e.text || ""; imgEl.removeAttribute("src"); statusEl.textContent = ""; delBtn.textContent = "Supprimer"; copyBtn.hidden = false;
+    subSel.value = e.sub; textEl.value = e.text || ""; imgEl.removeAttribute("src"); statusEl.textContent = ""; delBtn.textContent = "Supprimer"; copyBtn.hidden = false; retryRow.hidden = true;
     openSheet();
     if (e.photo) getPhoto(e.id).then(function (b) { if (b && current && current.id === e.id) showImage(b); }, function () {});
   }

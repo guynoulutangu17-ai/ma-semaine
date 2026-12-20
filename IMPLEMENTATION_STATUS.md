@@ -217,3 +217,8 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Stockage local uniquement : texte dans `ma-semaine-cours` (localStorage), photos réduites (1800 px, JPEG) dans IndexedDB `ma-semaine-photos`. Non synchronisé avec le compte, volontairement (taille des photos).
 - Ce n'est pas une IA : lecture de texte seulement. Écriture à la main et formules mal lues. Étape 2 possible : vraie IA via un petit serveur (voir discussion).
 - Test simulé (Chrome) : photo de texte imprimé lue correctement, enregistrement, rechargement, réouverture, suppression. Pas testé sur un vrai téléphone ni sur de l'écriture à la main.
+
+## Photos de cours : meilleure lecture (cache v28)
+- Prétraitement de l'image avant lecture : gris, contraste étiré, fond sombre (tableau) inversé, binarisation locale contre les ombres ; deux lectures (image nette en noir et blanc, image en gris) et on garde celle dont la confiance est la plus haute ; nettoyage des lignes de bruit.
+- Boutons « Pivoter la photo » et « Relire autrement » (inverse le choix fond sombre/clair).
+- Mesure (images de test synthétiques, Chrome) : feuille avec ombre, bruit et rotation 56 % → 87 % de ressemblance ; tableau vert 71 % → 71 % (texte déjà lu correctement) ; grande photo à petit texte 93 % → 95 %. L'écriture à la main n'est pas testée et reste hors de portée de ce lecteur.
