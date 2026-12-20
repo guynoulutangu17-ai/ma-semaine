@@ -211,3 +211,9 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Plan d'étude du soir, liste de questions, import par photo (matières et noms de professeurs), classe « Mon horaire » : mis à jour.
 - À vérifier : la règle des salles (une salle les jours pairs, l'autre les jours impairs) vient de l'ancien horaire ; le PDF ne dit pas quelle salle sert quel jour.
 - Les séances cochées et les cours annulés de l'ancien horaire ne correspondent plus aux nouvelles semaines.
+
+## Photos de cours (cours.js, cache v27)
+- Onglet Notes, carte « Photos de cours » : photo (appareil ou galerie) → lecture du texte sur le téléphone (Tesseract français local, le même que l'import d'horaire) → texte modifiable → rangé par matière (Électricité, Algorithmique, MTU, Informatique générale, Analyse infinitésimale, Autre).
+- Stockage local uniquement : texte dans `ma-semaine-cours` (localStorage), photos réduites (1800 px, JPEG) dans IndexedDB `ma-semaine-photos`. Non synchronisé avec le compte, volontairement (taille des photos).
+- Ce n'est pas une IA : lecture de texte seulement. Écriture à la main et formules mal lues. Étape 2 possible : vraie IA via un petit serveur (voir discussion).
+- Test simulé (Chrome) : photo de texte imprimé lue correctement, enregistrement, rechargement, réouverture, suppression. Pas testé sur un vrai téléphone ni sur de l'écriture à la main.

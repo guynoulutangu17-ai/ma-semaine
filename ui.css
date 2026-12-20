@@ -254,3 +254,27 @@ html.kbd-nav .in-r #blocks .block,html.kbd-nav .in-l #blocks .block{animation:no
 .pill{background:var(--nav-on-bg)}
 .tab[aria-selected=true]{color:var(--nav-on-fg)}
 .tab:not([aria-selected=true]):hover{color:var(--nav-on-fg)}
+
+/* ---- photos de cours (cours.js) ---- */
+#cours-card .cours-hint{margin:0 0 12px;color:var(--muted);font-size:var(--fs-3);line-height:1.45}
+#cours-card .cours-pick{width:100%;min-height:52px;justify-content:center;position:relative;cursor:pointer}
+#cours-card .cours-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#cours-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.cours-empty{margin:0;color:var(--muted);font-size:var(--fs-3);line-height:1.45}
+.cours-sub{margin:10px 0 0;font-size:var(--fs-3);font-weight:700;color:var(--sf,var(--ink));display:flex;align-items:center;gap:8px}
+.cours-sub:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--sx,var(--line))}
+.cours-item{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);color:var(--ink);text-align:left;font:inherit;cursor:pointer;border-left:5px solid var(--sx,var(--line))}
+.cours-thumb{flex:none;width:52px;height:52px;border-radius:var(--r-2);background:var(--bg) center/cover no-repeat}
+.cours-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cours-meta b{font-size:var(--fs-2)}
+.cours-meta span{font-size:var(--fs-2);color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#cours-sheet .cours-img{width:100%;max-height:38vh;object-fit:contain;border-radius:var(--r-3);background:var(--surface)}
+#cours-sheet .cours-img:not([src]){display:none}
+#cours-sheet select,#cours-sheet textarea{width:100%}
+#cours-sheet textarea{min-height:150px}
+#cours-sheet .cours-del{color:#b42318}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #cours-sheet .cours-del{color:#ff8a80}}
+:root[data-theme=dark] #cours-sheet .cours-del{color:#ff8a80}
+#cours-sheet .imp-status{min-height:0;margin:0 0 4px}
+#cours-sheet .lbl{margin-top:4px}
+#cours-sheet select{min-height:44px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);padding:4px 10px;font:inherit}
