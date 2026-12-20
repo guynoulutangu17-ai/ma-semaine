@@ -202,3 +202,12 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Conservé de l'identité A « Bleu encre » (v20) : bandeau bleu, carte du cours, barre du bas encre (le zip v24 ne les contenait pas, je les ai remis par-dessus).
 - Changement de comportement : les secondes du compte à rebours n'apparaissent que dans les 10 dernières minutes (v24). Pour les remettre en permanence, retirer la règle `.count.no-secs .secs{display:none}` de ui.css.
 - Filigrane de l'heure de début retiré (v24). Tests : 28/28, 11/11, 28/28.
+
+## Nouvel horaire (PDF « Horaires L1 LMD 2026-2027 », à partir du mardi 8 décembre 2026, cache v26)
+- Matières : Électricité (Pr. Onema), Algorithmique (Pr. Mayala), MTU (Pr. Kapenga), Informatique générale (Pr. Kabeya), Analyse infinitésimale (Pr. Nteba). Les anciennes matières (Anglais, Statistique, Logique, E.O.E) sont retirées.
+- Créneaux : 08h30-10h30, 10h30-12h30, 13h30-15h30, 15h30-17h30 (le dernier finissait à 17h00).
+- Classe A (K11 et K26) : mar Élec. ; mer Algo + Analyse ; jeu MTU + Élec. ; ven Info + Analyse ; sam MTU + Algo. Classe B (K12 et Cave A) : mar Algo + Analyse ; mer MTU + Élec. ; jeu Algo + Analyse ; ven MTU + Info ; sam Élec. Lundi : pas de cours.
+- Semaine 1 = lundi 7 décembre 2026 (le lundi est vide, l'horaire commence le mardi 8).
+- Plan d'étude du soir, liste de questions, import par photo (matières et noms de professeurs), classe « Mon horaire » : mis à jour.
+- À vérifier : la règle des salles (une salle les jours pairs, l'autre les jours impairs) vient de l'ancien horaire ; le PDF ne dit pas quelle salle sert quel jour.
+- Les séances cochées et les cours annulés de l'ancien horaire ne correspondent plus aux nouvelles semaines.
