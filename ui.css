@@ -223,3 +223,33 @@ h1,h2,.hero h3,#hero .title{letter-spacing:-.022em}
   .btn:not(:disabled):active,.icon-btn:active,.nav-btn:active,.today-btn:active,.days button:active,.seg-ctl button:active,.clsctl button:active{transform:none}
 }
 @media(prefers-reduced-transparency:reduce){.imp{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ---- identité A « Bleu encre » (v20) : bandeau bleu, compte à rebours en grand, cours posé en carte ---- */
+#hero.hero{--sxt:var(--accent-ink);display:flex;flex-direction:column;gap:12px;padding:18px 18px 18px;border-radius:32px;background:var(--accent);color:var(--accent-ink);box-shadow:0 18px 34px color-mix(in srgb,var(--accent) 32%,transparent)}
+#hero.hero:before,#hero.hero[data-start]:before{content:none}
+#hero .hero-top{order:1}
+#hero .count{order:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:4px 0 2px;padding:0;border:0}
+#hero .count:before{content:none}
+#hero .count .pre{flex-basis:100%;font-size:13px;font-weight:700;letter-spacing:.01em;opacity:.85;margin:0 0 2px}
+#hero .count b{font-size:clamp(52px,16.5vw,68px);font-weight:800;letter-spacing:-.04em;min-width:0}
+#hero .count i{font-size:clamp(18px,5.4vw,24px);font-weight:600;opacity:.8;margin:0 8px 0 3px}
+#hero .count .secs{flex-basis:100%}
+#hero .count .secs b{font-size:clamp(26px,7.6vw,32px);font-weight:700;opacity:.85;letter-spacing:-.02em}
+#hero .count .secs i{font-size:16px}
+#hero .hero-card{order:3;position:relative;background:var(--surface);color:var(--ink);border-radius:22px;padding:14px 16px 14px 22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 18px rgba(8,14,40,.16)}
+#hero .hero-card:before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:6px;border-radius:3px;background:var(--sx,var(--accent))}
+#hero .hero-title{margin:0;font-size:clamp(22px,6.6vw,27px);line-height:1.12;font-weight:800;color:var(--ink)}
+#hero .hero-sub{font-size:14px;gap:4px;color:var(--muted)}
+#hero .hprog{order:4;background:color-mix(in srgb,var(--accent-ink) 26%,transparent)}
+#hero .hprog span{background:var(--accent-ink)}
+#hero #herotl{order:5}
+#hero .hero-label,#hero .hero-room{background:color-mix(in srgb,var(--accent-ink) 16%,transparent);font-size:14px}
+/* barre du bas : encre bleue, pastille claire */
+:root{--nav-bg:#10163a;--nav-fg:#c9d4ff;--nav-on-bg:var(--accent);--nav-on-fg:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--nav-bg:color-mix(in srgb,var(--surface) 80%,transparent);--nav-fg:var(--muted);--nav-on-bg:var(--accent-soft);--nav-on-fg:var(--accent)}}
+:root[data-theme=dark]{--nav-bg:color-mix(in srgb,var(--surface) 80%,transparent);--nav-fg:var(--muted);--nav-on-bg:var(--accent-soft);--nav-on-fg:var(--accent)}
+.tabs{background:var(--nav-bg);border-color:transparent}
+.tab{color:var(--nav-fg)}
+.pill{background:var(--nav-on-bg)}
+.tab[aria-selected=true]{color:var(--nav-on-fg)}
+.tab:not([aria-selected=true]):hover{color:var(--nav-on-fg)}

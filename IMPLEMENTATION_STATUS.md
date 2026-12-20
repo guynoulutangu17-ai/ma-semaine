@@ -191,3 +191,8 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Changement de jour : les cours arrivent l'un après l'autre.
 - Titres resserrés, petits textes légèrement aérés ; modes « moins de mouvement », « moins de transparence » et « contraste élevé » respectés.
 - Tests : 33 + 28 + 11 simulés OK ; glissé de la feuille testé (fermeture et retour). Le test d'unité du cache attend encore v16 (à mettre à jour).
+
+## Identité A « Bleu encre » (cache v20)
+- Bandeau « prochain cours » en bleu de l'application (clair et sombre), compte à rebours en très grand (h / min / s), cours posé dans une carte blanche avec une barre de la couleur de la matière.
+- Barre du bas en bleu encre avec pastille bleue (thème sombre : verre sombre). Couleurs d'origine conservées.
+- Tests simulés : 28/28, 11/11, 27/28 → 28/28 après mise à jour de l'attente du cache.
