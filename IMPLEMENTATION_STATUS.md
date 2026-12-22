@@ -221,4 +221,4 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 ## Photos de cours : meilleure lecture (cache v28)
 - Prétraitement de l'image avant lecture : gris, contraste étiré, fond sombre (tableau) inversé, binarisation locale contre les ombres ; deux lectures (image nette en noir et blanc, image en gris) et on garde celle dont la confiance est la plus haute ; nettoyage des lignes de bruit.
 - Boutons « Pivoter la photo » et « Relire autrement » (inverse le choix fond sombre/clair).
-- Mesure (images de test synthétiques, Chrome) : feuille avec ombre, bruit et rotation 56 % → 87 % de ressemblance ; tableau vert 71 % → 71 % (texte déjà lu correctement) ; grande photo à petit texte 93 % → 95 %. L'écriture à la main n'est pas testée et reste hors de portée de ce lecteur.
+- Mesure (images de test synthétiques, Chrome) : feuille avec ombre, bruit et rotation 56 % → 92 % de ressemblance ; tableau vert 97 % → 97 % (déjà bien lu avant) ; grande photo à petit texte 96 % → 97 %. Sur la feuille ombrée, la ligne avec des formules reste mal lue. L'écriture à la main n'est pas testée et reste hors de portée de ce lecteur.
