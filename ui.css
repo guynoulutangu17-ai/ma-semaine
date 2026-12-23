@@ -8,7 +8,7 @@
 /* icônes (masques) */
 .ico:before,.hero-label:before,.hero-room:before,.date:before,.hs-date:before,.hs-who:before,.block .time:before,.block p:before,.free:before,.count:before{content:"";display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;width:1.15em;height:1.15em;vertical-align:-.2em}
 
-body{background:radial-gradient(120% 55% at 100% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),radial-gradient(90% 40% at 0% 38%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),var(--bg);background-repeat:no-repeat;padding-block:14px 118px}
+body{background:radial-gradient(120% 55% at 100% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),radial-gradient(90% 40% at 0% 38%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),var(--bg);background-repeat:no-repeat;padding-block:14px calc(var(--nav-h,80px) + 40px + env(safe-area-inset-bottom,0px))}
 .wrap{gap:16px}
 
 /* ---- en-tête ---- */
@@ -279,3 +279,11 @@ html.kbd-nav .in-r #blocks .block,html.kbd-nav .in-l #blocks .block{animation:no
 #cours-sheet .lbl{margin-top:4px}
 #cours-sheet select{min-height:44px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);padding:4px 10px;font:inherit}
 #cours-sheet .cours-retry{display:flex;gap:8px}#cours-sheet .cours-retry .btn{flex:1;min-height:44px}#cours-sheet .cours-retry[hidden]{display:none}
+
+/* Mobile, phase 1 : rien sous le menu du bas ni sous le minuteur */
+html{scroll-padding-bottom:calc(var(--nav-h,80px) + 28px + env(safe-area-inset-bottom,0px))}
+.focuswrap{position:static}
+.focuswrap .focus{order:-1}
+.block .mini,#icsrem{min-height:44px}
+.tab.timing span{font-variant-numeric:tabular-nums;font-weight:700}
+.tab.timing::after{content:"";position:absolute;top:7px;right:calc(50% - 20px);width:8px;height:8px;border-radius:50%;background:currentColor}

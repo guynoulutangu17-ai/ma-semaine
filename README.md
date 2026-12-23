@@ -1,6 +1,6 @@
 # Ma semaine
 
-Horaire des cours, rappels et planning d'étude pour la mention Math, Stat et Info (L1 LMD A et B), premier semestre 2026-2027. L'option « Mon horaire » permet d'importer un autre horaire (photo ou saisie à la main) avec les matières Anglais, Statistique, Logique et E.O.E.
+Horaire des cours, rappels et planning d'étude pour la mention Math, Stat et Info (L1 LMD A et B), premier semestre 2026-2027. L'option « Mon horaire » permet d'importer un autre horaire (photo ou saisie à la main) avec les matières Électricité, Algorithmique, MTU, Informatique générale et Analyse infinitésimale.
 
 Application web installable : ouvrez l'adresse du site dans Chrome (Android) ou Safari (iPhone), puis « Installer » ou « Sur l'écran d'accueil ».
 

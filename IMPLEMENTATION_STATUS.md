@@ -222,3 +222,20 @@ Pages « À propos de Ma semaine » et « Le développeur ». À placer de préf
 - Prétraitement de l'image avant lecture : gris, contraste étiré, fond sombre (tableau) inversé, binarisation locale contre les ombres ; deux lectures (image nette en noir et blanc, image en gris) et on garde celle dont la confiance est la plus haute ; nettoyage des lignes de bruit.
 - Boutons « Pivoter la photo » et « Relire autrement » (inverse le choix fond sombre/clair).
 - Mesure (images de test synthétiques, Chrome) : feuille avec ombre, bruit et rotation 56 % → 92 % de ressemblance ; tableau vert 97 % → 97 % (déjà bien lu avant) ; grande photo à petit texte 96 % → 97 %. Sur la feuille ombrée, la ligne avec des formules reste mal lue. L'écriture à la main n'est pas testée et reste hors de portée de ce lecteur.
+
+## Stabilisation mobile, phase 1 (cache v29, branche phase1-mobile, non publiée)
+Demande : cahier des spécifications du 22 décembre 2026. Rien n'est publié avant accord.
+
+Problèmes confirmés par mesure (Chrome simulé, 360 à 768 px) et corrigés :
+- P0 : le minuteur collé en bas (125 px) recouvrait la liste des séances. Il est maintenant en haut de l'onglet Étude, dans le flux ; en marche, le temps restant s'affiche sur l'onglet Étude du menu (ui.js, un seul minuteur).
+- P0 : le dimanche, « aujourd'hui » marquait le dimanche suivant dans Étude. L'onglet Étude montre la semaine qui contient la date du jour ; Horaire montre la semaine de cours à venir (« à venir »).
+- P1 : appli ouverte à minuit, la date et la semaine ne changeaient pas.
+- P1 : l'en-tête affichait le jour consulté ; il affiche la date du jour.
+- P1 : après la semaine 20, « en cours » et « aujourd'hui » étaient annoncés à tort.
+- P1 : la place réservée en bas ignorait la marge système (safe area) ; elle suit la hauteur réelle du menu.
+- P2 : deux cibles tactiles sous 44 px (« Annuler ce cours », délai du rappel).
+
+Libellés : « Cours du … au … » (lundi à samedi) et « Révision du … au … » (lundi à dimanche).
+Clés de stockage et formats inchangés. Tests : test-mobile.py (nouveau) et toute la suite existante.
+
+Limites : le calendrier s'arrête à la semaine 20 ; non testé sur un vrai téléphone ni avec un vrai Firebase ; règles Firestore non testées (pas d'émulateur).

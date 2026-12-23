@@ -157,3 +157,35 @@
   }
 
 })();
+
+/* menu du bas : sa hauteur réelle (grande police, barre système) réserve la place en fin de page */
+(function () {
+  "use strict";
+  var bar = document.querySelector(".tabs");
+  if (!bar) return;
+  function measure() { if (bar.offsetHeight) document.documentElement.style.setProperty("--nav-h", bar.offsetHeight + "px"); }
+  measure();
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
+  else window.addEventListener("resize", measure);
+})();
+
+/* Minuteur en marche : le temps restant s'affiche sur l'onglet Étude, visible depuis les autres écrans.
+   Aucun second minuteur : on recopie le temps affiché par l'application. */
+(function () {
+  "use strict";
+  var time = document.getElementById("ftime"), go = document.getElementById("fgo"), tab = document.getElementById("t-etude");
+  var label = tab && tab.querySelector("span");
+  if (!time || !go || !label || !window.MutationObserver) return;
+  var name = label.textContent;
+  function sync() {
+    var on = go.getAttribute("aria-label") === "Mettre en pause";
+    var text = on ? time.textContent : name;
+    if (label.textContent !== text) label.textContent = text;
+    tab.classList.toggle("timing", on);
+    if (on) tab.setAttribute("aria-label", name + ", minuteur en marche, " + time.textContent);
+    else tab.removeAttribute("aria-label");
+  }
+  new MutationObserver(sync).observe(time, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(sync).observe(go, { attributes: true, attributeFilter: ["aria-label"] });
+  sync();
+})();
