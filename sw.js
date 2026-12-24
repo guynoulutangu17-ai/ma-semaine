@@ -6,7 +6,10 @@ var CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-51
             "icon-maskable-512.png", "apple-touch-icon.png", "firebase-config.js", "sync-core.js", "sync.js", "account.js", "ui.css", "ui.js", "splash.css", "cours.js"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
+  /* cache: "reload" : ne jamais remplir la nouvelle copie avec des fichiers encore gardés par le navigateur (10 min sur GitHub Pages) */
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(CORE.map(function (u) { return new Request(u, { cache: "reload" }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", function (e) {

@@ -239,3 +239,11 @@ Libellés : « Cours du … au … » (lundi à samedi) et « Révision du … a
 Clés de stockage et formats inchangés. Tests : test-mobile.py (nouveau) et toute la suite existante.
 
 Limites : le calendrier s'arrête à la semaine 20 ; non testé sur un vrai téléphone ni avec un vrai Firebase ; règles Firestore non testées (pas d'émulateur).
+
+### Validation avant publication (24 décembre 2026)
+- Huit captures du téléphone (version en ligne) comparées au rendu de la branche à la même taille (360 × 764) et à la même date.
+- Trouvé et corrigé : la pastille du menu restait décalée sur Étude et Notes (et dépassait sur Notes) car le glissement d'écran élargissait la page.
+- Trouvé et corrigé : à la mise à jour, la copie hors ligne pouvait reprendre un ancien `index.html` gardé 10 minutes par le navigateur (`sw.js`, `cache: "reload"`).
+- Données : test-upgrade.py (ancienne version puis nouvelle, même adresse) : stockage local et photos identiques.
+- Horaire des deux classes conforme au PDF. La règle des salles (jours pairs/impairs) n'est PAS dans le PDF : à confirmer, non modifiée.
+- Non corrigé, à décider : titre « Mes notes de la première semaine » ; fichiers du lecteur de photo retéléchargés après chaque nouvelle version ; calendrier limité à 20 semaines (jusqu'au 24 avril 2027).

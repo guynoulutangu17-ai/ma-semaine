@@ -72,6 +72,41 @@ with sync_playwright() as p:
         ok('%d px : aucune erreur JS' % w, not errs, errs)
         c.close()
 
+    # rappels : ajouter, cocher, supprimer, annuler la suppression, retrouver après rechargement
+    c, pg, errs = ouvrir(b, datetime.datetime(2026, 12, 24, 10, 0))
+    pg.fill('#reminput', 'Devoir de MTU')
+    pg.press('#reminput', 'Enter')
+    ok('rappel ajouté', 'Devoir de MTU' in pg.text_content('#remlist'))
+    pg.locator('#remlist label.task').first.click()
+    ok('rappel coché', pg.locator('#remlist input[type=checkbox]').first.is_checked())
+    pg.locator('#remlist button').first.click()
+    ok('rappel supprimé', 'Devoir de MTU' not in pg.text_content('#remlist'))
+    pg.click('#toast button')
+    ok('suppression annulée : le rappel revient', 'Devoir de MTU' in pg.text_content('#remlist'))
+    pg.reload()
+    pg.wait_for_selector('#hero')
+    pg.wait_for_timeout(700)
+    ok('rappel conservé après rechargement', 'Devoir de MTU' in pg.text_content('#remlist') and not errs, errs)
+    c.close()
+
+    # pastille du menu (avec les animations) : alignée sur l'onglet choisi, menu jamais élargi
+    c = b.new_context(viewport={'width': 360, 'height': 764}, service_workers='block',
+                      timezone_id='Africa/Kinshasa', has_touch=True, is_mobile=True)
+    pg = c.new_page()
+    pg.goto(URL)
+    pg.wait_for_selector('#hero')
+    pg.wait_for_timeout(1500)
+    pg.evaluate("window.largeurs=[];const n=document.querySelector('.tabs');new ResizeObserver(()=>largeurs.push(n.offsetWidth)).observe(n)")
+    for t in ['etude', 'questions', 'horaire', 'questions']:
+        pg.tap('#t-' + t)
+        pg.wait_for_timeout(900)
+        r = pg.evaluate("""()=>{const t=document.querySelector('.tab[aria-selected=true]').getBoundingClientRect(),
+            p=document.getElementById('pill').getBoundingClientRect();return [Math.round(p.left-t.left),Math.round(p.width-t.width)]}""")
+        ok('pastille alignée sur ' + t, abs(r[0]) <= 1 and abs(r[1]) <= 1, r)
+    largeurs = pg.evaluate('largeurs')
+    ok('le menu garde la même largeur pendant les transitions', len(set(largeurs)) == 1, largeurs)
+    c.close()
+
     # marge de sécurité et menu agrandi : la place réservée suit la hauteur réelle du menu
     c, pg, errs = ouvrir(b, datetime.datetime(2026, 12, 10, 10, 0))
     pg.add_style_tag(content='.tab{min-height:90px!important}')
