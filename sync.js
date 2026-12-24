@@ -30,7 +30,7 @@
     C.CLS.forEach(function (K) { m[C.STATE_KEY[K]] = r.states[K]; });
     return m;
   }
-  function writeRawMap(map, only) { Object.keys(only || map).forEach(function (k) { lset(k, map[k]); }); }
+  function writeRawMap(map, only) { var ok = true; Object.keys(only || map).forEach(function (k) { if (!lset(k, map[k])) ok = false; }); return ok; }
   function hasData(r) { return !!(r.cls || r.custom || r.profile || C.CLS.some(function (K) { return r.states[K]; })); }
   function flat() { return C.readFlat(readRaw()).leaves; }
 
@@ -264,9 +264,13 @@
     DEVICE_KEYS.forEach(function (k) {
       var v = ls(k + fromSuffix);
       if (v == null) return;
-      var m = joinDevice(ls(k + toSuffix), v);
-      if (m == null || !lset(k + toSuffix, m)) { ok = false; return; }
-      try { localStorage.removeItem(k + fromSuffix); moved = true; } catch (e) {}
+      var had = ls(k + toSuffix), m = joinDevice(had, v);
+      if (m == null) { ok = false; return; }
+      if (lset(k + toSuffix, m)) { try { localStorage.removeItem(k + fromSuffix); moved = true; } catch (e) {} return; }
+      /* stockage presque plein : on libère d'abord la place de l'original, et on le remet si la copie échoue encore */
+      if (had != null) { ok = false; return; }
+      try { localStorage.removeItem(k + fromSuffix); } catch (e) { ok = false; return; }
+      if (lset(k + toSuffix, m)) moved = true; else { lset(k + fromSuffix, v); ok = false; }
     });
     if (moved) window.dispatchEvent(new Event("ms-device-data"));
     return ok;
@@ -292,9 +296,9 @@
     var m = C.merge({ local: C.readFlat(raw).leaves, base: {}, remote: ent, ts: {}, now: Date.now() });
     var a = C.applyFlat(m.merged, raw, Date.now()), map = rawToMap(a.raw), ch = {};
     Object.keys(a.changed).forEach(function (k) { ch[k] = map[k]; });
-    writeRawMap(map, ch);
+    var saved = writeRawMap(map, ch);
     addConflicts(m.conflicts);
-    try { localStorage.removeItem(VAULT + uid); } catch (e) {}
+    if (saved) { try { localStorage.removeItem(VAULT + uid); } catch (e) {} } /* sinon la copie à l'abri est conservée */
     needReload = Object.keys(a.changed).length > 0;
   }
 
@@ -317,6 +321,11 @@
     }
     meta.owner = uid; saveMeta();
     unstashDevice(uid);
+    if (needReload) {
+      /* Le stockage vient de changer (autre compte, ou données remises en place) : la mémoire de l'application est périmée.
+         On recharge tout de suite, sans attendre le cloud, pour qu'aucune saisie ne puisse réécrire par-dessus. */
+      needReload = false; blocked = true; ctx = null; location.reload(); return;
+    }
     ctx.unsub = o.sdk.onSnapshot(ctx.ref, function (snap) {
       if (snap.metadata.hasPendingWrites) return;
       var rev = snap.exists() ? snap.data().rev : 0;

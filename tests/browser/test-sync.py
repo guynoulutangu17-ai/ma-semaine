@@ -132,5 +132,20 @@ with sync_playwright() as p:
     d1.keyboard.press('Escape'); d1.click('#t-questions'); ok('G5 la note revenue est affichée', 'SECRET-NOTE-U1' in d1.inner_text('#p-questions'))
     ok('G6 rien de tout cela n’est envoyé dans le cloud', 'SECRET-NOTE-U1' not in json.dumps(cloud) and 'note sans compte' not in json.dumps(cloud) and '10:00' not in json.dumps(cloud))
     ok('F9 aucune erreur JS sur les appareils', not (e1+e2), str(e1+e2))
+    # ===== H : modification non envoyée, remise en place sans réseau, puis nouvelle saisie =====
+    ch,dh,eh=device(b); dh.goto(URL); dh.wait_for_selector('#hero')
+    def rappel(t):
+        dh.keyboard.press('Escape'); dh.click('#t-horaire'); dh.fill('#reminput',t); dh.press('#reminput','Enter'); dh.wait_for_timeout(300)
+    login(dh,'u9'); dh.wait_for_function('window.MSSync&&MSSync.status().state==="synced"',timeout=20000)
+    down['v']=True; rappel('NON-ENVOYE-H')
+    dh.click('#acct-btn'); dh.click('#acct button:text-is("Se déconnecter")'); dh.click('#acct-out-ok'); dh.wait_for_timeout(2000); dh.wait_for_selector('#hero')
+    login(dh,'u9'); dh.wait_for_timeout(4000); dh.wait_for_selector('#hero')
+    rappel('APRES-H')
+    tout=ls(dh,'l1b-planner-v2') or ''
+    ok('H1 données remises en place sans réseau : une nouvelle saisie ne les écrase pas', 'NON-ENVOYE-H' in tout and 'APRES-H' in tout)
+    down['v']=False; dh.evaluate('MSSync.syncNow("t")'); dh.wait_for_timeout(3500); dh.wait_for_selector('#hero')
+    env=json.dumps(cloud)
+    ok('H2 réseau revenu : les deux rappels sont dans le cloud', 'NON-ENVOYE-H' in env and 'APRES-H' in env)
+    ok('H3 aucune erreur JS', not eh, str(eh))
     b.close()
 print('RESULT',sum(res),'/',len(res)); sys.exit(0 if all(res) else 1)
