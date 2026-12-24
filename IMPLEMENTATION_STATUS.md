@@ -247,3 +247,26 @@ Limites : le calendrier s'arrête à la semaine 20 ; non testé sur un vrai tél
 - Données : test-upgrade.py (ancienne version puis nouvelle, même adresse) : stockage local et photos identiques.
 - Horaire des deux classes conforme au PDF. La règle des salles (jours pairs/impairs) n'est PAS dans le PDF : à confirmer, non modifiée.
 - Non corrigé, à décider : titre « Mes notes de la première semaine » ; fichiers du lecteur de photo retéléchargés après chaque nouvelle version ; calendrier limité à 20 semaines (jusqu'au 24 avril 2027).
+
+## Phase 2 : notes, rappels, photos (cache v30, branche phase2-features, non publiée)
+
+**Fait**
+- « Mes notes personnelles » : ancienne note inchangée ; notes par matière (création, modification, recherche, suppression confirmée, enregistrement automatique).
+- Rappels : modification, date et heure facultatives, catégories, liste « Tous mes rappels ».
+- Photos : date de prise de vue (si la photo la contient), plein écran, partage, vignettes.
+- Lecteur de photos conservé entre les mises à jour (cache `ma-semaine-lecteur-1`).
+- Correction : données non envoyées perdues après déconnexion puis reconnexion sans réseau (défaut présent aussi sur `main`).
+- Correction : la confirmation de suppression d'une photo pouvait s'appliquer à la photo ouverte ensuite.
+
+**Données ajoutées** (formats existants inchangés ; aucune règle Firebase modifiée)
+- `ma-semaine-notes`, `ma-semaine-rappels-infos` : sur le téléphone seulement ; mises de côté par compte à la déconnexion.
+- Jour `sans-date` dans les rappels ; champ facultatif `shot` des fiches photo ; vignettes `t:<id>` dans IndexedDB.
+
+**Limites connues**
+- Notes par matière, catégories et heures ne sont pas synchronisées ni incluses dans une sauvegarde.
+- Avec deux téléphones sur le même compte : changer la date d'un rappel pendant qu'il est modifié sur l'autre (avant synchronisation) peut perdre la modification de l'autre.
+- Aucune notification pour l'heure d'un rappel.
+- La recherche ne porte pas sur l'ancienne note générale.
+- Des notes écrites sans compte rejoignent le compte qui se connecte ensuite ; les photos restent visibles après déconnexion (comme avant).
+
+**Non fait** : calendrier et salles (voir `PROPOSITION_CALENDRIER_SALLES.md`), export de sauvegarde, essais sur un vrai téléphone.

@@ -8,3 +8,5 @@ Préparation : créer un dossier `S` contenant `www/ma-semaine` (lien vers ce d�
 Stabilisation mobile (barre du bas, minuteur, semaines, minuit) : `S=<dossier> python3 test-mobile.py`.
 Mise à jour depuis la version en ligne (données, cache, hors connexion), sans dossier `S` : `python3 test-upgrade.py`.
 Les tests unitaires du moteur de fusion : `node tests/sync-core.test.js`.
+Phase 2 : `python3 test-perso.py` (notes, rappels, photos ; demande Pillow) et `python3 test-cache.py` (lecteur conservé
+entre les mises à jour). Sans dossier `S`.
