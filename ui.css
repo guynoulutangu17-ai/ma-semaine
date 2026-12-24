@@ -272,9 +272,9 @@ html.kbd-nav .in-r #blocks .block,html.kbd-nav .in-l #blocks .block{animation:no
 #cours-sheet .cours-img:not([src]){display:none}
 #cours-sheet select,#cours-sheet textarea{width:100%}
 #cours-sheet textarea{min-height:150px}
-#cours-sheet .cours-del{color:#b42318}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #cours-sheet .cours-del{color:#ff8a80}}
-:root[data-theme=dark] #cours-sheet .cours-del{color:#ff8a80}
+#cours-sheet .cours-del,.perso-sheet .cours-del{color:#b42318}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #cours-sheet .cours-del,:root:not([data-theme=light]) .perso-sheet .cours-del{color:#ff8a80}}
+:root[data-theme=dark] #cours-sheet .cours-del,:root[data-theme=dark] .perso-sheet .cours-del{color:#ff8a80}
 #cours-sheet .imp-status{min-height:0;margin:0 0 4px}
 #cours-sheet .lbl{margin-top:4px}
 #cours-sheet select{min-height:44px;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);padding:4px 10px;font:inherit}
@@ -290,3 +290,34 @@ html{scroll-padding-bottom:calc(var(--nav-h,80px) + 28px + env(safe-area-inset-b
 /* Le glissement d'un écran à l'autre ne doit pas élargir la page : sinon le menu du bas s'étire
    et la pastille reste décalée. Coupé au bord de l'écran, les ombres des cartes restent visibles. */
 @media (max-width:791px){.wrap{margin-inline:-16px;padding-inline:16px;overflow-x:clip}}
+
+/* ---- phase 2 : notes par matière, rappels détaillés, photos ---- */
+#perso-notes{border-top:1px solid var(--line);margin-top:6px;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.perso-h{margin:6px 0 0;font-size:var(--fs-3);font-weight:700}
+#perso-notes .perso-h{margin:0}
+#perso-notes .cours-hint{margin:0;color:var(--muted);font-size:var(--fs-3);line-height:1.45}
+.perso-add{width:100%;min-height:48px}
+.perso-field{width:100%;min-width:0;min-height:44px;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r-2);padding:9px 13px;-webkit-appearance:none;appearance:none}
+.perso-field:focus{border-color:var(--accent)}
+.perso-field[type=date],.perso-field[type=time]{color-scheme:light dark}
+#perso-list{display:flex;flex-direction:column;gap:8px}
+.perso-item{min-height:60px;padding-left:12px}
+.perso-item b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-3)}
+.perso-sheet .imp-box>*{flex-shrink:0}
+.perso-sheet select{width:100%;min-height:44px;font:inherit;font-size:var(--fs-3);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);padding:8px 10px}
+.perso-row{display:flex;gap:8px}
+.perso-row .btn{flex:none}
+.rem-edit{width:44px;height:44px;flex:none;border:0;background:transparent;color:var(--muted);border-radius:var(--r-2);display:grid;place-items:center;margin-top:4px;cursor:pointer}
+.rem-edit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rem-meta{font-size:var(--fs-2);color:var(--muted)}
+.perso-allbtn{width:100%}
+#rem-all-list{display:flex;flex-direction:column;gap:4px}
+.perso-sheet .what{overflow-wrap:anywhere}
+.cours-photo-row [hidden]{display:none}
+#cours-sheet .cours-img{cursor:zoom-in}
+#cours-view{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#cours-view[hidden]{display:none}
+.cours-view-area{flex:1;min-height:0;overflow:auto;display:flex}
+.cours-view-area img{margin:auto;max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}
+#cours-view.zoom .cours-view-area img{max-width:none;max-height:none;width:250%;cursor:zoom-out}
+.cours-view-close{margin:10px 16px;flex:none}

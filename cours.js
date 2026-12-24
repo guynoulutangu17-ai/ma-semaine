@@ -55,6 +55,107 @@
   function getPhoto(id) { return tx("readonly", function (s) { return s.get(id); }); }
   function delPhoto(id) { return tx("readwrite", function (s) { return s.delete(id); }); }
 
+  /* ---- date de prise de vue écrite dans la photo (EXIF) ; rien si la photo n'en a pas ---- */
+  function readExif(buf) {
+    var v = new DataView(buf), p = 2;
+    if (v.byteLength < 12 || v.getUint16(0) !== 0xFFD8) return null;
+    while (p + 10 < v.byteLength) {
+      var marker = v.getUint16(p), size = v.getUint16(p + 2);
+      if (marker === 0xFFE1 && v.getUint32(p + 4) === 0x45786966) {
+        var t = p + 10, le = v.getUint16(t) === 0x4949;
+        var u16 = function (o) { return v.getUint16(t + o, le); }, u32 = function (o) { return v.getUint32(t + o, le); };
+        var find = function (dir, tag) {
+          for (var i = 0, n = u16(dir); i < n; i++) if (u16(dir + 2 + i * 12) === tag) return dir + 2 + i * 12;
+          return 0;
+        };
+        var ptr = find(u32(4), 0x8769);
+        if (!ptr) return null;
+        var entry = find(u32(ptr + 8), 0x9003);
+        if (!entry) return null;
+        var at = u32(entry + 8), s = "";
+        for (var k = 0; k < 19; k++) s += String.fromCharCode(v.getUint8(t + at + k));
+        var m = /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/.exec(s);
+        return m && +m[1] > 1990 ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
+      }
+      if ((marker & 0xFF00) !== 0xFF00 || marker === 0xFFDA || size < 2) return null;
+      p += 2 + size;
+    }
+    return null;
+  }
+  function shotDate(file) {
+    return new Promise(function (res) {
+      try {
+        var r = new FileReader();
+        r.onload = function () { try { res(readExif(r.result)); } catch (e) { res(null); } };
+        r.onerror = function () { res(null); };
+        r.readAsArrayBuffer(file.slice(0, 196608));
+      } catch (e) { res(null); }
+    });
+  }
+  function fullDate(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  /* ---- vignette : évite de décoder les grandes photos à chaque affichage de la liste ---- */
+  function makeThumb(blob) {
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(blob);
+      img.onload = function () {
+        var k = Math.min(1, 160 / Math.min(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error("thumb")); }, "image/jpeg", 0.75);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); rej(new Error("thumb")); };
+      img.src = url;
+    });
+  }
+  function getThumb(id) {
+    return getPhoto("t:" + id).then(function (t) {
+      if (t) return t;
+      return getPhoto(id).then(function (full) {
+        if (!full) return null;
+        return makeThumb(full).then(function (small) { return putPhoto("t:" + id, small).then(function () { return small; }, function () { return small; }); }, function () { return full; });
+      });
+    });
+  }
+
+  /* ---- photo en plein écran (toucher la photo pour agrandir) ---- */
+  var viewer = null, viewImg = null, viewClose = null;
+  function openViewer() {
+    if (!imgEl.getAttribute("src")) return;
+    if (!viewer) {
+      viewImg = h("img", { alt: "Photo du cours en plein écran" });
+      viewClose = h("button", { type: "button", class: "btn cours-view-close", text: "Fermer la photo" });
+      viewer = h("div", { id: "cours-view", role: "dialog", "aria-modal": "true", "aria-label": "Photo en plein écran", hidden: "" }, [h("div", { class: "cours-view-area" }, [viewImg]), viewClose]);
+      document.body.appendChild(viewer);
+      viewClose.addEventListener("click", closeViewer);
+      viewImg.addEventListener("click", function () { viewer.classList.toggle("zoom"); });
+    }
+    viewImg.src = imgEl.src; viewer.classList.remove("zoom"); viewer.hidden = false; viewClose.focus();
+  }
+  function closeViewer() { if (viewer) { viewer.hidden = true; viewImg.removeAttribute("src"); } }
+
+  /* ---- partager (ou télécharger si le navigateur ne sait pas partager) ---- */
+  function sharePhoto() {
+    if (!current || !current.blob) return;
+    var name = "cours-" + plainName(subName(subSel.value)) + "-" + (current.day || "photo") + ".jpg", file = null;
+    try { file = new File([current.blob], name, { type: "image/jpeg" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "Photo de cours" }).catch(function (e) { if (!e || e.name !== "AbortError") download(current.blob, name); });
+    } else download(current.blob, name);
+  }
+  function download(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    statusEl.textContent = "Photo enregistrée dans les téléchargements.";
+  }
+  function plainName(s) { return (s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+
   /* ---- image : réduite pour la lecture et le stockage ---- */
   function shrink(file) {
     return new Promise(function (res, rej) {
@@ -160,7 +261,7 @@
   }
 
   /* ---- fenêtre de lecture / modification ---- */
-  var sheet, imgEl, statusEl, subSel, textEl, saveBtn, delBtn, copyBtn, closeBtn, rotBtn, flipBtn, retryRow, titleEl, current = null, objUrl = null, lastFocus = null;
+  var dateEl, viewBtn, shareBtn, sheet, imgEl, statusEl, subSel, textEl, saveBtn, delBtn, copyBtn, closeBtn, rotBtn, flipBtn, retryRow, titleEl, current = null, objUrl = null, lastFocus = null;
   function buildSheet() {
     titleEl = h("h2", { id: "cours-title", text: "Photo de cours" });
     imgEl = h("img", { class: "cours-img", alt: "" });
@@ -175,8 +276,12 @@
     rotBtn = h("button", { type: "button", class: "btn", text: "Pivoter la photo" });
     flipBtn = h("button", { type: "button", class: "btn", text: "Relire autrement" });
     retryRow = h("div", { class: "cours-retry" }, [rotBtn, flipBtn]);
+    dateEl = h("p", { class: "imp-warn", id: "cours-date" });
+    viewBtn = h("button", { type: "button", class: "btn", id: "cours-full", text: "Plein écran" });
+    shareBtn = h("button", { type: "button", class: "btn", id: "cours-share", text: "Partager" });
+    var photoRow = h("div", { class: "cours-retry cours-photo-row" }, [viewBtn, shareBtn]);
     var box = h("div", { class: "imp-box" }, [
-      titleEl, imgEl, statusEl, retryRow,
+      titleEl, dateEl, imgEl, photoRow, statusEl, retryRow,
       h("label", { class: "lbl", for: "cours-sheet-sub", text: "Matière" }), subSel,
       h("label", { class: "lbl", for: "cours-text", text: "Texte" }), textEl,
       saveBtn, copyBtn, delBtn, closeBtn
@@ -184,8 +289,11 @@
     sheet = h("div", { class: "imp", id: "cours-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "cours-title", hidden: "" }, [box]);
     document.body.appendChild(sheet);
     closeBtn.addEventListener("click", closeSheet);
+    viewBtn.addEventListener("click", openViewer);
+    imgEl.addEventListener("click", openViewer);
+    shareBtn.addEventListener("click", sharePhoto);
     sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) { e.preventDefault(); e.stopImmediatePropagation(); closeSheet(); } }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (viewer && !viewer.hidden) closeViewer(); else closeSheet(); } }, true);
     saveBtn.addEventListener("click", onSave);
     rotBtn.addEventListener("click", function () { if (current && current.isNew && !current.busy) { current.canvas = rotate(current.canvas); current.flip = false; reread(); } });
     flipBtn.addEventListener("click", function () { if (current && current.isNew && !current.busy) { current.flip = !current.flip; reread(); } });
@@ -198,19 +306,21 @@
   }
   function openSheet() { lastFocus = document.activeElement; sheet.hidden = false; setTimeout(function () { (current && current.isNew ? subSel : saveBtn).focus(); }, 50); }
   function closeSheet() {
+    disarm(); closeViewer();
     sheet.hidden = true; current = null;
     if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
     imgEl.removeAttribute("src");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  function showImage(blob) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(blob); imgEl.src = objUrl; imgEl.alt = "Photo du cours"; }
+  function showImage(blob) { if (objUrl) URL.revokeObjectURL(objUrl); objUrl = URL.createObjectURL(blob); imgEl.src = objUrl; imgEl.alt = "Photo du cours"; if (current) current.blob = blob; photoButtons(true); }
+  function photoButtons(on) { viewBtn.hidden = shareBtn.hidden = !on; }
 
   function onSave() {
     if (!current) return;
     var list = load(), k = subSel.value, text = textEl.value.trim();
     setLastSub(k);
     var done = function (photoOk) {
-      if (current.isNew) list.unshift({ id: current.id, sub: k, ts: Date.now(), text: text, photo: !!photoOk });
+      if (current.isNew) { var entry = { id: current.id, sub: k, ts: Date.now(), text: text, photo: !!photoOk }; if (current.shot) entry.shot = current.shot; list.unshift(entry); }
       else list.forEach(function (e) { if (e.id === current.id) { e.sub = k; e.text = text; } });
       if (!save(list)) { statusEl.textContent = "Enregistrement impossible : l'espace du téléphone est plein."; return; }
       closeSheet(); render();
@@ -220,15 +330,18 @@
       putPhoto(current.id, current.blob).then(function () { done(true); }, function () { done(false); });
     } else done(null);
   }
-  var armed = false;
+  var armed = false, armTimer = null;
+  /* La confirmation ne vaut que pour la photo ouverte : fermer la fenêtre l'annule. */
+  function disarm() { clearTimeout(armTimer); if (armed) delBtn.textContent = "Supprimer"; armed = false; }
   function onDelete() {
     if (!current) return;
     if (current.isNew) { closeSheet(); return; }
-    if (!armed) { armed = true; delBtn.textContent = "Confirmer la suppression"; setTimeout(function () { armed = false; delBtn.textContent = "Supprimer"; }, 4000); return; }
-    armed = false; delBtn.textContent = "Supprimer";
+    if (!armed) { armed = true; delBtn.textContent = "Confirmer la suppression"; armTimer = setTimeout(disarm, 4000); return; }
+    disarm();
     var id = current.id;
     save(load().filter(function (e) { return e.id !== id; }));
     delPhoto(id).catch(function () {});
+    delPhoto("t:" + id).catch(function () {});
     closeSheet(); render();
   }
 
@@ -252,8 +365,10 @@
     titleEl.textContent = "Nouvelle photo de cours";
     subSel.value = lastSub(); textEl.value = ""; imgEl.removeAttribute("src"); delBtn.textContent = "Annuler"; copyBtn.hidden = true; retryRow.hidden = true;
     statusEl.textContent = "Préparation de l'image…";
+    disarm(); dateEl.textContent = ""; photoButtons(false);
     openSheet();
     var me = current;
+    shotDate(file).then(function (ts) { if (ts && current === me) { me.shot = ts; dateEl.textContent = "Prise le " + fullDate(ts); } });
     shrink(file).then(function (r) {
       if (current !== me) return;
       me.canvas = r.canvas; me.blob = r.blob; showImage(r.blob); reread();
@@ -261,8 +376,12 @@
   }
 
   function openEntry(e) {
-    current = { id: e.id, isNew: false };
-    titleEl.textContent = "Photo de cours · " + new Date(e.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+    disarm();
+    var taken = new Date(e.shot || e.ts);
+    current = { id: e.id, isNew: false, day: taken.getFullYear() + "-" + ("0" + (taken.getMonth() + 1)).slice(-2) + "-" + ("0" + taken.getDate()).slice(-2) };
+    titleEl.textContent = "Photo de cours";
+    dateEl.textContent = e.shot ? "Prise le " + fullDate(e.shot) : "Ajoutée le " + fullDate(e.ts);
+    photoButtons(false);
     subSel.value = e.sub; textEl.value = e.text || ""; imgEl.removeAttribute("src"); statusEl.textContent = ""; delBtn.textContent = "Supprimer"; copyBtn.hidden = false; retryRow.hidden = true;
     openSheet();
     if (e.photo) getPhoto(e.id).then(function (b) { if (b && current && current.id === e.id) showImage(b); }, function () {});
@@ -282,12 +401,12 @@
       listEl.appendChild(head);
       items.forEach(function (e) {
         var thumb = h("span", { class: "cours-thumb", "aria-hidden": "true" });
-        var d = new Date(e.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+        var d = new Date(e.shot || e.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
         var snippet = (e.text || "").replace(/\s+/g, " ").slice(0, 90) || "Photo sans texte";
         var b = h("button", { type: "button", class: "cours-item s-" + (s[0] || "none") }, [thumb, h("span", { class: "cours-meta" }, [h("b", { text: d }), h("span", { text: snippet })])]);
         b.addEventListener("click", function () { openEntry(e); });
         listEl.appendChild(b);
-        if (e.photo) getPhoto(e.id).then(function (blob) { if (blob) { var u = URL.createObjectURL(blob); thumbUrls.push(u); thumb.style.backgroundImage = "url(" + u + ")"; } }, function () {});
+        if (e.photo) getThumb(e.id).then(function (blob) { if (blob) { var u = URL.createObjectURL(blob); thumbUrls.push(u); thumb.style.backgroundImage = "url(" + u + ")"; } }, function () {});
       });
     });
   }

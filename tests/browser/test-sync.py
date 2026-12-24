@@ -114,6 +114,23 @@ with sync_playwright() as p:
     login(d1,'u1'); d1.wait_for_function('localStorage.getItem("l1b-planner-v2")',timeout=20000); d1.wait_for_timeout(2500)
     d1.wait_for_selector('#hero'); fin=ls(d1,'l1b-planner-v2') or ''
     ok('F8 reconnexion u1 : données cloud + modifications mises à l\'abri retrouvées', 'NON-ENVOYE' in fin and 'rOff' in fin and 'note de u2' not in fin, fin[:0])
+    # ===== G : notes par matière et détails de rappels, propres à l'appareil et au compte =====
+    NK,IK='ma-semaine-notes','ma-semaine-rappels-infos'
+    def sortir(pg):
+        pg.keyboard.press('Escape'); pg.click('#acct-btn'); pg.wait_for_selector('#acct:not([hidden])'); pg.click('#acct button:text-is("Se déconnecter")'); pg.wait_for_selector('#acct-out-ok'); pg.click('#acct-out-ok'); pg.wait_for_selector('#hero'); pg.wait_for_timeout(1200)
+    d1.evaluate('()=>{localStorage.setItem("ma-semaine-notes",JSON.stringify([{id:"n1",sub:"ana",text:"SECRET-NOTE-U1",ts:1,up:1}]));localStorage.setItem("ma-semaine-rappels-infos",JSON.stringify({r1:{c:"devoir",h:"10:00"}}))}')
+    d1.evaluate('MSSync.syncNow("t")'); d1.wait_for_timeout(2000)
+    sortir(d1)
+    ok('G1 déconnexion : notes et détails de u1 retirés de l’écran, gardés à part', ls(d1,NK) is None and ls(d1,IK) is None and 'SECRET-NOTE-U1' in (ls(d1,NK+'::u1') or ''))
+    d1.click('#t-questions'); ok('G2 sans compte : la note de u1 n’est pas visible', 'SECRET-NOTE-U1' not in d1.inner_text('#p-questions'))
+    d1.evaluate('()=>localStorage.setItem("ma-semaine-notes",JSON.stringify([{id:"n0",sub:"",text:"note sans compte",ts:2,up:2}]))')
+    login(d1,'u2'); d1.wait_for_timeout(3000); d1.wait_for_selector('#hero')
+    ok('G3 compte u2 : la note de u1 n’apparaît pas, la note sans compte est gardée', 'SECRET-NOTE-U1' not in (ls(d1,NK) or '') and 'note sans compte' in (ls(d1,NK) or ''))
+    sortir(d1)
+    login(d1,'u1'); d1.wait_for_timeout(3000); d1.wait_for_selector('#hero')
+    ok('G4 reconnexion u1 : sa note et ses détails de rappel reviennent', 'SECRET-NOTE-U1' in (ls(d1,NK) or '') and 'note sans compte' not in (ls(d1,NK) or '') and 'devoir' in (ls(d1,IK) or ''), str(ls(d1,NK)))
+    d1.keyboard.press('Escape'); d1.click('#t-questions'); ok('G5 la note revenue est affichée', 'SECRET-NOTE-U1' in d1.inner_text('#p-questions'))
+    ok('G6 rien de tout cela n’est envoyé dans le cloud', 'SECRET-NOTE-U1' not in json.dumps(cloud) and 'note sans compte' not in json.dumps(cloud) and '10:00' not in json.dumps(cloud))
     ok('F9 aucune erreur JS sur les appareils', not (e1+e2), str(e1+e2))
     b.close()
 print('RESULT',sum(res),'/',len(res)); sys.exit(0 if all(res) else 1)

@@ -113,7 +113,7 @@ with sync_playwright() as p:
     os.symlink(REPO, link)
     pg.reload()
     pg.wait_for_selector('#hero')
-    attendre(pg, 'caches.keys().then(k => k.length === 1 && k[0] !== "ma-semaine-v28")')
+    attendre(pg, 'caches.keys().then(k => !k.includes("ma-semaine-v28") && k.some(n => n.startsWith("ma-semaine-v")))')
     pg.reload()
     pg.wait_for_selector('#hero')
     pg.wait_for_timeout(1000)
@@ -134,7 +134,7 @@ with sync_playwright() as p:
     v = pg.evaluate(CACHED)
     stale = [n for n, h in v['files'].items()
              if h != sha(os.path.join(REPO, n.replace('/ma-semaine/', '') or 'index.html'))]
-    ok('nouveau cache seul, sans ancien fichier', len(v['names']) == 1 and v['files'] and not stale, (v['names'], stale))
+    ok('nouveau cache seul, sans ancien fichier', len([n for n in v['names'] if n != 'ma-semaine-lecteur-1']) == 1 and v['files'] and not stale, (v['names'], stale))
 
     # 4. hors connexion
     c.set_offline(True)

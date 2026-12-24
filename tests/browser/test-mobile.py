@@ -79,7 +79,7 @@ with sync_playwright() as p:
     ok('rappel ajouté', 'Devoir de MTU' in pg.text_content('#remlist'))
     pg.locator('#remlist label.task').first.click()
     ok('rappel coché', pg.locator('#remlist input[type=checkbox]').first.is_checked())
-    pg.locator('#remlist button').first.click()
+    pg.locator('#remlist button.rem-del').first.click()
     ok('rappel supprimé', 'Devoir de MTU' not in pg.text_content('#remlist'))
     pg.click('#toast button')
     ok('suppression annulée : le rappel revient', 'Devoir de MTU' in pg.text_content('#remlist'))

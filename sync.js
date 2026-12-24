@@ -243,6 +243,36 @@
   }
 
   /* ---------- isolation des comptes ---------- */
+  /* Données propres à cet appareil (notes par matière, catégories et heures des rappels) : jamais envoyées dans le cloud.
+     Elles suivent leur compte : mises de côté à la déconnexion, rendues à la reconnexion. Rien n'est effacé sans copie réussie. */
+  var DEVICE_KEYS = ["ma-semaine-notes", "ma-semaine-rappels-infos"];
+  function joinDevice(cur, kept) {
+    if (cur == null) return kept;
+    try {
+      var a = JSON.parse(cur), b = JSON.parse(kept);
+      if (Array.isArray(a) && Array.isArray(b)) {
+        var seen = {};
+        a.forEach(function (n) { seen[n.id] = 1; });
+        return JSON.stringify(a.concat(b.filter(function (n) { return !seen[n.id]; })));
+      }
+      if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) return JSON.stringify(Object.assign(b, a));
+    } catch (e) {}
+    return null; /* illisible : on ne remplace rien */
+  }
+  function moveDevice(fromSuffix, toSuffix) {
+    var ok = true, moved = false;
+    DEVICE_KEYS.forEach(function (k) {
+      var v = ls(k + fromSuffix);
+      if (v == null) return;
+      var m = joinDevice(ls(k + toSuffix), v);
+      if (m == null || !lset(k + toSuffix, m)) { ok = false; return; }
+      try { localStorage.removeItem(k + fromSuffix); moved = true; } catch (e) {}
+    });
+    if (moved) window.dispatchEvent(new Event("ms-device-data"));
+    return ok;
+  }
+  function stashDevice(uid) { return moveDevice("", "::" + uid); }
+  function unstashDevice(uid) { return moveDevice("::" + uid, ""); }
   function wipeLocal() {
     MANAGED.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     [SYNC_KEY, CONF_KEY, PRE_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
@@ -275,6 +305,7 @@
     var uid = o.user.uid;
     if (meta.owner && meta.owner !== uid) { /* données d'un autre compte encore présentes : on les met à l'abri, jamais mélangées */
       if (dirty()) vaultCurrent(meta.owner);
+      stashDevice(meta.owner);
       wipeLocal(); loadMeta(); needReload = true;
     }
     var db = o.sdk.getFirestore(o.app);
@@ -285,6 +316,7 @@
       restoreVault(uid);
     }
     meta.owner = uid; saveMeta();
+    unstashDevice(uid);
     ctx.unsub = o.sdk.onSnapshot(ctx.ref, function (snap) {
       if (snap.metadata.hasPendingWrites) return;
       var rev = snap.exists() ? snap.data().rev : 0;
@@ -310,6 +342,8 @@
         res.vaulted = true;
       }
     }
+    var owner = ctx ? ctx.uid : (loadMeta(), meta.owner);
+    if (owner && !stashDevice(owner)) { unstashDevice(owner); return { ok: false, reason: "vault" }; }
     if (ctx && ctx.unsub) { try { ctx.unsub(); } catch (e) {} }
     blocked = true;
     wipeLocal();

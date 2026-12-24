@@ -292,6 +292,7 @@
     return el("div", { "class": "card" }, [
       el("h3", { text: "Se déconnecter ?" }),
       el("p", { "class": "imp-p", text: "Ton compte et ses données restent intacts dans le cloud : tu les retrouveras en te reconnectant. Elles seront retirées de ce téléphone pour que personne d'autre ne puisse les voir." }),
+      el("p", { "class": "imp-p imp-warn", text: "Tes notes par matière et les catégories de tes rappels ne sont pas dans le cloud : elles sont mises de côté sur ce téléphone et reviennent quand tu te reconnectes. Les photos de cours restent visibles dans Notes." }),
       unsent ? el("p", { "class": "imp-p imp-warn", text: "Certaines modifications n'ont pas encore été envoyées. Elles seront mises à l'abri sur ce téléphone et rejointes à ta prochaine connexion avec ce compte." }) : null,
       el("div", { "class": "imp-btns" }, [go, no])
     ]);
